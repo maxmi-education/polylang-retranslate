@@ -214,7 +214,10 @@ class REST_Endpoint {
 		) );
 
 		// Create the processor using the already validated service from constructor.
-		$processor = new Processor( \PLL(), $this->service->get_client() );
+		// Processor::__construct() takes $polylang by reference, so the PLL()
+		// return value has to go through a variable first. See issue #2.
+		$polylang  = \PLL();
+		$processor = new Processor( $polylang, $this->service->get_client() );
 
 		// Create export container and exporter.
 		$container = new PLL_Export_Container( Data::class );
