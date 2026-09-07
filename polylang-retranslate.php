@@ -195,6 +195,7 @@ class PLL_Retranslate {
 				'wp-components',
 				'wp-data',
 				'wp-api-fetch',
+				'wp-html-entities',
 				'wp-i18n',
 			),
 			PLL_RETRANSLATE_VERSION,
@@ -206,10 +207,33 @@ class PLL_Retranslate {
 			'pllRetranslateSettings',
 			array(
 				'defaultLanguage' => pll_default_language(),
+				'languages'       => $this->get_language_names(),
 			)
 		);
 
 		wp_set_script_translations( 'pll-retranslate', 'polylang-retranslate', PLL_RETRANSLATE_DIR . 'languages' );
+	}
+
+	/**
+	 * Returns the site's language names, keyed by slug.
+	 *
+	 * Polylang Pro 3.8 dropped the rich `translations_table` REST field in
+	 * favour of a flat `translations` map that carries post IDs only, so the
+	 * editor panel has no language names to render. Passing them from PHP
+	 * keeps that lookup out of the browser.
+	 *
+	 * @since 1.1.2
+	 *
+	 * @return array<string,string> Language names keyed by slug.
+	 */
+	private function get_language_names(): array {
+		$names = array();
+
+		foreach ( pll_languages_list( array( 'fields' => '' ) ) as $language ) {
+			$names[ $language->slug ] = $language->name;
+		}
+
+		return $names;
 	}
 
 	/**

@@ -20,11 +20,15 @@
 	var useSelect = wp.data.useSelect;
 	var useDispatch = wp.data.useDispatch;
 	var apiFetch = wp.apiFetch;
+	var decodeEntities = wp.htmlEntities.decodeEntities;
 	var __ = wp.i18n.__;
 	var sprintf = wp.i18n.sprintf;
 
 	// Get default language from PHP (pll_default_language()).
 	var defaultLanguage = window.pllRetranslateSettings?.defaultLanguage || '';
+
+	// Language names keyed by slug, from PHP (pll_languages_list()).
+	var languages = window.pllRetranslateSettings?.languages || {};
 
 	/**
 	 * Helper function to create a delay.
@@ -39,6 +43,77 @@
 	}
 
 	/**
+	 * Collects the post IDs of a post's existing translations.
+	 *
+	 * Reads whichever Polylang Pro REST field is available and always excludes
+	 * the current post's own language.
+	 *
+	 * @since 1.1.2
+	 *
+	 * @param {Object} editorData Data read from the editor store.
+	 * @return {number[]} Post IDs, empty when there are no translations.
+	 */
+	function collectTranslationIds( editorData ) {
+		var ids = [];
+
+		if ( editorData.translationsTable ) {
+			Object.keys( editorData.translationsTable ).forEach( function( slug ) {
+				var data = editorData.translationsTable[ slug ];
+
+				if ( slug !== editorData.currentLang && data && data.translated_post && data.translated_post.id ) {
+					ids.push( data.translated_post.id );
+				}
+			} );
+
+			return ids;
+		}
+
+		if ( editorData.translations ) {
+			Object.keys( editorData.translations ).forEach( function( slug ) {
+				var id = editorData.translations[ slug ];
+
+				if ( slug !== editorData.currentLang && id ) {
+					ids.push( id );
+				}
+			} );
+		}
+
+		return ids;
+	}
+
+	/**
+	 * Resolves the language slug a translation post ID belongs to.
+	 *
+	 * @since 1.1.2
+	 *
+	 * @param {Object} editorData Data read from the editor store.
+	 * @param {number} id         Translation post ID.
+	 * @return {string} Language slug, empty when unknown.
+	 */
+	function slugForTranslationId( editorData, id ) {
+		var translations = editorData.translations || {};
+
+		return Object.keys( translations ).filter( function( slug ) {
+			return translations[ slug ] === id;
+		} )[ 0 ] || '';
+	}
+
+	/**
+	 * Display name for a language slug.
+	 *
+	 * Falls back to the upper-cased slug when the site's language list is
+	 * unavailable, so a row is never rendered without a label.
+	 *
+	 * @since 1.1.2
+	 *
+	 * @param {string} slug Language slug.
+	 * @return {string} Language name.
+	 */
+	function languageName( slug ) {
+		return languages[ slug ] || slug.toUpperCase();
+	}
+
+	/**
 	 * Re-translate Panel Component.
 	 *
 	 * Displays a list of existing translations with re-translate buttons.
@@ -50,18 +125,56 @@
 	 */
 	function RetranslatePanel() {
 		// Get post data from the editor store.
+		//
+		// Polylang Pro exposes its translation data under two different REST
+		// fields depending on the version:
+		//
+		//   - up to 3.7: `translations_table`, a rich map keyed by language
+		//     slug, each entry carrying `lang` and `translated_post`.
+		//   - 3.8+:      `translations`, a flat map of { langSlug: postId }.
+		//
+		// Both are read here so the panel works on either. See issue #1.
 		var editorData = useSelect( function( select ) {
 			var editor = select( 'core/editor' );
 			return {
 				postId: editor.getCurrentPostId(),
+				postType: editor.getCurrentPostType(),
 				currentLang: editor.getEditedPostAttribute( 'lang' ),
-				translationsTable: editor.getEditedPostAttribute( 'translations_table' )
+				translationsTable: editor.getEditedPostAttribute( 'translations_table' ),
+				translations: editor.getEditedPostAttribute( 'translations' )
 			};
 		}, [] );
 
 		var postId = editorData.postId;
 		var currentLang = editorData.currentLang;
 		var translationsTable = editorData.translationsTable;
+
+		// Post IDs of the existing translations, excluding the current post.
+		var translationIds = collectTranslationIds( editorData );
+
+		// The flat `translations` map carries IDs only, so titles are read from
+		// the core entity store. Resolves asynchronously; until it does, the
+		// rows fall back to the "(no title)" placeholder.
+		var translationTitles = useSelect( function( select ) {
+			var core = select( 'core' );
+			var titles = {};
+
+			if ( ! editorData.postType ) {
+				return titles;
+			}
+
+			translationIds.forEach( function( id ) {
+				var record = core.getEntityRecord( 'postType', editorData.postType, id );
+
+				if ( record && record.title ) {
+					// `rendered` carries HTML entities (e.g. &#8211;), which
+					// would otherwise show up literally in the panel.
+					titles[ id ] = decodeEntities( record.title.rendered || record.title.raw || '' );
+				}
+			} );
+
+			return titles;
+		}, [ editorData.postType, translationIds.join( ',' ) ] );
 
 		// Get notice dispatcher.
 		var notices = useDispatch( 'core/notices' );
@@ -86,6 +199,7 @@
 		// Filter to only languages that have existing translations.
 		var existingTranslations = [];
 		if ( translationsTable ) {
+			// Polylang Pro <= 3.7.
 			Object.keys( translationsTable ).forEach( function( slug ) {
 				var data = translationsTable[ slug ];
 				// Skip the current post's language.
@@ -101,6 +215,18 @@
 						title: data.translated_post.title
 					} );
 				}
+			} );
+		} else {
+			// Polylang Pro 3.8+.
+			translationIds.forEach( function( id ) {
+				var slug = slugForTranslationId( editorData, id );
+
+				existingTranslations.push( {
+					slug: slug,
+					lang: { name: languageName( slug ) },
+					postId: id,
+					title: translationTitles[ id ] || ''
+				} );
 			} );
 		}
 
