@@ -4,7 +4,7 @@ Tags: polylang, translation, deepl, multilingual, machine-translation
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.2
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -63,6 +63,11 @@ Yes. Re-translating will replace the current translation content with a fresh ma
 It works with any post type that has translation support enabled in Polylang settings.
 
 == Changelog ==
+
+= 1.1.2 =
+* Fix: panel never rendered on Polylang Pro 3.8+, which replaced the `translations_table` REST field with a flat `translations` map
+* Fix: PHP notice "Only variables should be passed by reference" on every re-translate request
+* Language names now come from `pll_languages_list()`; translated titles from the core entity store, with HTML entities decoded
 
 = 1.1.1 =
 * Keep plugin name in English across all translations

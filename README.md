@@ -2,6 +2,17 @@
 
 A WordPress plugin that adds a "Re-translate" panel to the block editor, allowing you to re-translate existing translations using DeepL machine translation.
 
+> **This is a fork.** The original is [teemujonkkari/polylang-retranslate](https://github.com/teemujonkkari/polylang-retranslate) by Teemu Jonkkari, and all credit for the plugin belongs there.
+>
+> This fork exists because upstream 1.1.1 does not render its panel on Polylang Pro 3.8+. The fixes are offered back upstream in [PR #3](https://github.com/teemujonkkari/polylang-retranslate/pull/3); if that is merged, use the original instead of this fork.
+>
+> Changes against upstream 1.1.1:
+>
+> - Reads the `translations` REST field that Polylang Pro 3.8+ exposes, while still preferring the older `translations_table` when present ([upstream issue #1](https://github.com/teemujonkkari/polylang-retranslate/issues/1)).
+> - Removes a PHP notice emitted on every re-translate request ([upstream issue #2](https://github.com/teemujonkkari/polylang-retranslate/issues/2)).
+>
+> Tested against WordPress 7.1, PHP 8.1 and Polylang Pro 3.8.6.
+
 ## Description
 
 Polylang Re-translate extends Polylang Pro by providing a convenient way to update existing translations with fresh machine translations. Instead of manually copying content and using the translation button for new posts, you can now re-translate any existing translation directly from the source post's editor.
@@ -148,6 +159,11 @@ The plugin currently does not provide custom hooks or filters. It integrates wit
 - Respects Polylang's post type translation settings
 
 ## Changelog
+
+### 1.1.2
+- Fix: panel never rendered on Polylang Pro 3.8+, which replaced the `translations_table` REST field with a flat `translations` map
+- Fix: PHP notice "Only variables should be passed by reference" on every re-translate request
+- Language names now come from `pll_languages_list()`; translated titles from the core entity store, with HTML entities decoded
 
 ### 1.1.1
 - Keep plugin name in English across all translations
