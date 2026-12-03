@@ -241,7 +241,7 @@ class REST_Endpoint {
 				'Re-translation failed: post #%d -> %s, error: %s',
 				$source_post->ID,
 				$target_language->slug,
-				implode("; ", $translate_result->get_error_message())
+				implode("; ", $translate_result->get_error_messages())
 			) );
 			return new WP_Error(
 				'translation_failed',
@@ -264,7 +264,7 @@ class REST_Endpoint {
 				'Re-translation save failed: post #%d -> %s, error: %s',
 				$source_post->ID,
 				$target_language->slug,
-				implode("; ", $save_result->get_error_message())
+				implode("; ", $save_result->get_error_messages())
 			) );
 			return new WP_Error(
 				'save_failed',

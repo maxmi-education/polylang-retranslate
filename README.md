@@ -11,7 +11,7 @@ A WordPress plugin that adds a "Re-translate" panel to the block editor, allowin
 > - Reads the `translations` REST field that Polylang Pro 3.8+ exposes, while still preferring the older `translations_table` when present ([upstream issue #1](https://github.com/teemujonkkari/polylang-retranslate/issues/1)).
 > - Removes a PHP notice emitted on every re-translate request ([upstream issue #2](https://github.com/teemujonkkari/polylang-retranslate/issues/2)).
 >
-> Tested against WordPress 7.1, PHP 8.1 and Polylang Pro 3.8.6.
+> Tested against WordPress 7.1, PHP 8.1 and Polylang Pro 3.8.6. (up to version 1.1.2, 1.1.3 and 1.1.4 are not tested yet.)
 
 ## Description
 
@@ -39,7 +39,7 @@ This is particularly useful when:
 
 ## Usage
 
-1. Open any post in the **default language** using the block editor
+1. Open any post using the block editor
 2. Look for the **"Re-translate"** panel in the Document Settings sidebar (right side)
 3. You'll see a list of existing translations for the current post
 4. Click **"Re-translate"** next to any language to update that translation
@@ -48,7 +48,6 @@ This is particularly useful when:
 
 ### Important Notes
 
-- The Re-translate panel **only appears** when editing posts in the default language
 - Only **existing translations** can be re-translated (use Polylang Pro's standard flow for new translations)
 - Re-translating will **overwrite** the current translation content
 - The translation post's status (draft, published, etc.) is preserved
@@ -159,6 +158,12 @@ The plugin currently does not provide custom hooks or filters. It integrates wit
 - Respects Polylang's post type translation settings
 
 ## Changelog
+
+### 1.1.4
+- Remove restriction to start from default language
+
+### 1.1.3
+- Handle deepl info type error that tells us how many characters have been billed
 
 ### 1.1.2
 - Fix: panel never rendered on Polylang Pro 3.8+, which replaced the `translations_table` REST field with a flat `translations` map

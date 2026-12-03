@@ -24,9 +24,6 @@
 	var __ = wp.i18n.__;
 	var sprintf = wp.i18n.sprintf;
 
-	// Get default language from PHP (pll_default_language()).
-	var defaultLanguage = window.pllRetranslateSettings?.defaultLanguage || '';
-
 	// Language names keyed by slug, from PHP (pll_languages_list()).
 	var languages = window.pllRetranslateSettings?.languages || {};
 
@@ -191,8 +188,7 @@
 		var allProgress = allProgressHook[ 0 ];
 		var setAllProgress = allProgressHook[ 1 ];
 
-		// Only show panel for posts in the default language.
-		if ( ! currentLang || currentLang !== defaultLanguage ) {
+		if ( ! currentLang ){
 			return null;
 		}
 

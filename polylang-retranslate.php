@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plugin constants.
  */
-define( 'PLL_RETRANSLATE_VERSION', '1.1.2' );
+define( 'PLL_RETRANSLATE_VERSION', '1.1.4' );
 define( 'PLL_RETRANSLATE_FILE', __FILE__ );
 define( 'PLL_RETRANSLATE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PLL_RETRANSLATE_URL', plugin_dir_url( __FILE__ ) );
@@ -206,7 +206,6 @@ class PLL_Retranslate {
 			'pll-retranslate',
 			'pllRetranslateSettings',
 			array(
-				'defaultLanguage' => pll_default_language(),
 				'languages'       => $this->get_language_names(),
 			)
 		);
