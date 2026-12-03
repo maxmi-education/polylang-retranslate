@@ -236,19 +236,19 @@ class REST_Endpoint {
 		// Translate the content using the machine translation service.
 		$translate_result = $processor->translate( $container );
 
-		if ( $translate_result->has_errors() ) {
+		if ( $translate_result->has_errors() && ! $this->is_only_error_info_characters_billed($translate_result) ) {
 			$this->log( sprintf(
 				'Re-translation failed: post #%d -> %s, error: %s',
 				$source_post->ID,
 				$target_language->slug,
-				$translate_result->get_error_message()
+				implode("; ", $translate_result->get_error_message())
 			) );
 			return new WP_Error(
 				'translation_failed',
 				sprintf(
 					/* translators: %s: error message */
 					__( 'Translation failed: %s', 'polylang-retranslate' ),
-					$translate_result->get_error_message()
+					implode("; ", $translate_result->get_error_messages())
 				),
 				array( 'status' => 500 )
 			);
@@ -259,19 +259,19 @@ class REST_Endpoint {
 		// which preserves the post_status.
 		$save_result = $processor->save( $container );
 
-		if ( $save_result->has_errors() ) {
+		if ( $save_result->has_errors()  && ! $this->is_only_error_info_characters_billed($save_result) ) {
 			$this->log( sprintf(
 				'Re-translation save failed: post #%d -> %s, error: %s',
 				$source_post->ID,
 				$target_language->slug,
-				$save_result->get_error_message()
+				implode("; ", $save_result->get_error_message())
 			) );
 			return new WP_Error(
 				'save_failed',
 				sprintf(
 					/* translators: %s: error message */
 					__( 'Failed to save translation: %s', 'polylang-retranslate' ),
-					$save_result->get_error_message()
+					implode("; ", $save_result->get_error_messages())
 				),
 				array( 'status' => 500 )
 			);
@@ -307,5 +307,24 @@ class REST_Endpoint {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			error_log( '[Polylang Re-translate] ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
+	}
+
+	/**
+	 * In 3.9, Polylang introduced an 'info' error to the deepl integration which tells you how many characters were billed.
+	 * This is technically an error, even if everything works correctly. We are ignoring it as an error.
+	 *
+	 * @since 1.1.2
+	 *
+	 * @param WP_ERROR $error The error object that might only contain the billed characters info.
+	 * @return bool true if no errors, or all errors exactly 'pll_deepl_billed_characters'. False otherwise.
+	 */
+	private function is_only_error_info_characters_billed( WP_ERROR $error): bool {
+		$codes = $error->get_error_codes();
+		foreach ($codes as $code) {
+			if ($code != 'pll_deepl_billed_characters') {
+				return false;
+			}
+		}
+		return true;
 	}
 }
