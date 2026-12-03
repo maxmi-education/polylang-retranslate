@@ -3,7 +3,7 @@
  * Plugin Name: Polylang Re-translate
  * Plugin URI: https://github.com/bergjs/polylang-retranslate
  * Description: Re-translate existing translations using DeepL directly from the block editor. Requires Polylang Pro with Machine Translation enabled.
- * Version: 1.1.2
+ * Version: 1.1.4
  * Author: Teemu Jonkkari
  * Author URI: https://github.com/teemujonkkari
  * License: GPL-3.0-or-later
