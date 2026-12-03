@@ -313,7 +313,7 @@ class REST_Endpoint {
 	 * In 3.9, Polylang introduced an 'info' error to the deepl integration which tells you how many characters were billed.
 	 * This is technically an error, even if everything works correctly. We are ignoring it as an error.
 	 *
-	 * @since 1.1.2
+	 * @since 1.1.3
 	 *
 	 * @param WP_ERROR $error The error object that might only contain the billed characters info.
 	 * @return bool true if no errors, or all errors exactly 'pll_deepl_billed_characters'. False otherwise.
